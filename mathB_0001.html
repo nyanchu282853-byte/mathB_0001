@@ -1,0 +1,585 @@
+mathB_001
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数学Ⅱ 定積分で表された関数 ランダム5択クイズ</title>
+<!-- 数式をきれいに表示するためのMathJax読み込み -->
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --primary: #2563eb;
+    --bg: #f1f5f9;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --correct: #16a34a;
+    --wrong: #dc2626;
+  }
+  body {
+    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  .container {
+    width: 100%;
+    max-width: 660px;
+  }
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    padding: 28px;
+    position: relative;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+  }
+  .badge {
+    background: #dbeafe;
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: bold;
+    font-size: 0.8rem;
+  }
+  .question-text {
+    font-size: 1.15rem;
+    font-weight: bold;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    min-height: 60px;
+  }
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .choice-btn {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 1.05rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+  .choice-btn.correct {
+    background: #dcfce7;
+    border-color: var(--correct);
+    color: #14532d;
+    font-weight: bold;
+  }
+  .choice-btn.wrong {
+    background: #fee2e2;
+    border-color: var(--wrong);
+    color: #7f1d1d;
+  }
+  .feedback-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 5rem;
+    font-weight: bold;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .feedback-overlay.show {
+    opacity: 0.9;
+  }
+  .result-header {
+    text-align: center;
+    margin-bottom: 24px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 16px;
+  }
+  .score {
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: var(--primary);
+    margin: 8px 0;
+  }
+  .review-title {
+    font-size: 1.2rem;
+    color: var(--wrong);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .review-item {
+    border: 1px solid #fecaca;
+    border-left: 6px solid var(--wrong);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 20px;
+    background: #fffafa;
+  }
+  .review-q {
+    font-weight: bold;
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+    line-height: 1.6;
+    color: #0f172a;
+  }
+  .review-ans-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+  .review-exp {
+    font-size: 0.95rem;
+    background: #f8fafc;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+    line-height: 1.85;
+  }
+  .step-title {
+    font-weight: bold;
+    color: var(--primary);
+    display: inline-block;
+    margin-top: 6px;
+  }
+  .restart-btn {
+    width: 100%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: background 0.15s;
+  }
+  .restart-btn:hover {
+    background: #1d4ed8;
+  }
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- クイズ画面 -->
+  <div id="quiz-screen" class="card">
+    <div class="header">
+      <span class="badge">数学Ⅱ No.102（数値ランダム版）</span>
+      <span id="progress">1 / 5 問目</span>
+    </div>
+    <div id="question" class="question-text"></div>
+    <div id="choices" class="choices"></div>
+    <div id="feedback" class="feedback-overlay"></div>
+  </div>
+
+  <!-- 結果・振り返り画面 -->
+  <div id="result-screen" class="card hidden">
+    <div class="result-header">
+      <h2>テスト終了！</h2>
+      <div id="score" class="score"></div>
+      <p id="result-msg"></p>
+    </div>
+    <div id="review-section"></div>
+    <button class="restart-btn" onclick="startQuiz()">もう一度挑戦する（新しい数値で出題）</button>
+  </div>
+</div>
+
+<script>
+// --- 数式整形・計算用ヘルパー関数 ---
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function randChoice(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function gcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b !== 0) { let t = b; b = a % b; a = t; }
+  return a;
+}
+function formatFrac(num, den, withSign = false) {
+  if (num === 0) return withSign ? "" : "0";
+  if (den < 0) { num = -num; den = -den; }
+  const g = gcd(num, den);
+  num /= g; den /= g;
+  const sign = num < 0 ? "-" : (withSign ? "+" : "");
+  const absNum = Math.abs(num);
+  if (den === 1) return `${sign}${absNum}`;
+  return `${sign}\\frac{${absNum}}{${den}}`;
+}
+function formatPoly2(a, b, c, v = "x") {
+  let parts = [];
+  if (a !== 0) {
+    parts.push(a === 1 ? `${v}^{2}` : (a === -1 ? `-${v}^{2}` : `${a}${v}^{2}`));
+  }
+  if (b !== 0) {
+    const sign = b > 0 && parts.length > 0 ? "+" : (b < 0 ? "-" : "");
+    const absB = Math.abs(b);
+    parts.push(`${sign}${absB === 1 ? "" : absB}${v}`);
+  }
+  if (c !== 0) {
+    const sign = c > 0 && parts.length > 0 ? "+" : (c < 0 ? "-" : "");
+    parts.push(`${sign}${Math.abs(c)}`);
+  }
+  return parts.length === 0 ? "0" : parts.join("");
+}
+function formatPoly1(b, c, v = "x") {
+  return formatPoly2(0, b, c, v);
+}
+function makeUniqueChoices(correct, distractors) {
+  const set = new Set([correct]);
+  for (const d of distractors) {
+    if (d !== correct) set.add(d);
+    if (set.size === 5) break;
+  }
+  let fallback = 1;
+  while (set.size < 5) {
+    set.add(`${correct} + ${fallback}`);
+    fallback++;
+  }
+  return Array.from(set);
+}
+
+// --- 5パターンの問題を毎回ランダムな数値で生成 ---
+function generateQuizData() {
+  const questions = [];
+
+  // 【問題1】導関数を求める問題
+  {
+    const p = randChoice([1, 2, 3]);
+    const q = randChoice([-3, -2, -1, 1, 2, 3]);
+    const r = randChoice([-4, -3, -2, -1, 1, 2, 3, 4]);
+    const lower = randChoice([-2, -1, 0, 1, 2]);
+
+    const exprT = formatPoly2(3 * p, 2 * q, r, "t");
+    const exprX = formatPoly2(3 * p, 2 * q, r, "x");
+    const integT = `${p === 1 ? "" : p}t^{3}${q >= 0 ? "+" : ""}${q === 1 ? "" : (q === -1 ? "-" : q)}t^{2}${r >= 0 ? "+" : ""}${r === 1 ? "" : (r === -1 ? "-" : r)}t`;
+    const deriv2 = formatPoly1(6 * p, 2 * q, "x");
+
+    const correct = `$${exprX}$`;
+    const choices = makeUniqueChoices(correct, [
+      `$${formatPoly2(3 * p, 2 * q, 0, "x")}$`,
+      `$${formatPoly2(3 * p, -2 * q, r, "x")}$`,
+      `$${deriv2}$`,
+      `$${exprT}$`,
+      `$${formatPoly2(p, q, r, "x")}$`
+    ]);
+
+    questions.push({
+      q: `$x$ の関数 $y = \\int_{${lower}}^{x}(${exprT})\\,dt$ の導関数 $y'$ を求めよ。`,
+      choices,
+      answer: correct,
+      explanation: `
+        <span class="step-title">【考え方】</span><br>
+        公式 $\\frac{d}{dx}\\int_{a}^{x}f(t)\\,dt = f(x)$ を利用します。<br>
+        <span class="step-title">【計算過程（実際に積分してから微分する場合）】</span><br>
+        ① まず $t$ で積分します：<br>
+        $y = \\left[ ${integT} \\right]_{${lower}}^{x}$<br>
+        ② これを $x$ で微分すると（下端の定数部分は微分すると $0$ になるため）、<br>
+        $y' = (${integT.replace(/t/g, "x")})' = ${exprX}$<br>
+        ※公式を使えば、中の式の $t$ を $x$ に書き換えるだけで直接求められます。
+      `
+    });
+  }
+
+  // 【問題2 & 3】∫_{a}^{x} f(t) dt = x^2 + bx + c から f(x) と a を求める
+  const usedPairs = new Set();
+  for (let i = 0; i < 2; i++) {
+    let r1, r2;
+    do {
+      r1 = randInt(-4, 3);
+      r2 = randInt(r1 + 1, 5);
+    } while (usedPairs.has(`${r1},${r2}`) || (r1 + r2 === 0));
+    usedPairs.add(`${r1},${r2}`);
+
+    const b = -(r1 + r2);
+    const c = r1 * r2;
+    const rhs = formatPoly2(1, b, c, "x");
+    const fx = formatPoly1(2, b, "x");
+    const rhsA = formatPoly2(1, b, c, "a");
+
+    const f1 = r1 === 0 ? "a" : `(a ${r1 > 0 ? "-" : "+"} ${Math.abs(r1)})`;
+    const f2 = r2 === 0 ? "a" : `(a ${r2 > 0 ? "-" : "+"} ${Math.abs(r2)})`;
+
+    const correct = `$f(x)=${fx},\\ a=${r1},\\ ${r2}$`;
+    const choices = makeUniqueChoices(correct, [
+      `$f(x)=${fx},\\ a=${-r2},\\ ${-r1}$`,
+      `$f(x)=${formatPoly1(2, -b, "x")},\\ a=${r1},\\ ${r2}$`,
+      `$f(x)=${fx},\\ a=${r2}$`,
+      `$f(x)=${formatPoly1(1, b, "x")},\\ a=${r1},\\ ${r2}$`,
+      `$f(x)=${fx},\\ a=0$`
+    ]);
+
+    const promptPrefix = i === 0
+      ? `等式 $\\int_{a}^{x} f(t)\\,dt = ${rhs}$ を満たす関数 $f(x)$ と定数 $a$ の値を求めよ。`
+      : `任意の $x$ に対して $\\int_{a}^{x} f(t)\\,dt = ${rhs}$ が成り立つとき、関数 $f(x)$ と定数 $a$ の値を求めよ。`;
+
+    questions.push({
+      q: promptPrefix,
+      choices,
+      answer: correct,
+      explanation: `
+        <span class="step-title">① 関数 $f(x)$ を求める（両辺を $x$ で微分）</span><br>
+        $\\frac{d}{dx}\\int_{a}^{x}f(t)\\,dt = \\frac{d}{dx}(${rhs})$<br>
+        よって、$f(x) = ${fx}$<br>
+        <span class="step-title">② 定数 $a$ を求める（両辺に $x=a$ を代入）</span><br>
+        上端と下端が同じ定積分 $\\int_{a}^{a}f(t)\\,dt = 0$ を利用します。<br>
+        $\\int_{a}^{a}f(t)\\,dt = ${rhsA}$<br>
+        $0 = ${rhsA}$<br>
+        因数分解すると $${f1}${f2} = 0$<br>
+        よって、$a = ${r1},\\ ${r2}$
+      `
+    });
+  }
+
+  // 【問題4 & 5】f(x) = p x^2 + q + m ∫_{0}^{u} f(t) dt 型
+  const usedConfigs = new Set();
+  for (let i = 0; i < 2; i++) {
+    let p, q, m, u;
+    do {
+      p = randChoice([1, 2, 3]);
+      q = i === 0 ? randChoice([-2, -1, 1, 2]) : 0;
+      u = randChoice([1, 2]);
+      m = randChoice([1, 2, -1]);
+    } while (m * u === 1 || usedConfigs.has(`${p},${q},${m},${u}`));
+    usedConfigs.add(`${p},${q},${m},${u}`);
+
+    const numBase = p * Math.pow(u, 3) + 3 * q * u;
+    const denBase = 3 * (1 - m * u);
+
+    const finalNum = q * denBase + m * numBase;
+    const finalDen = denBase;
+
+    const px2 = p === 1 ? "x^{2}" : `${p}x^{2}`;
+    const pt2 = p === 1 ? "t^{2}" : `${p}t^{2}`;
+    const qStr = q === 0 ? "" : (q > 0 ? ` + ${q}` : ` - ${Math.abs(q)}`);
+    const mStr = m === 1 ? "+" : (m === -1 ? "-" : (m > 0 ? `+ ${m}` : `- ${Math.abs(m)}`));
+    const mkStr = m === 1 ? "+ k" : (m === -1 ? "- k" : (m > 0 ? `+ ${m}k` : `- ${Math.abs(m)}k`));
+
+    const kValStr = formatFrac(numBase, denBase, false);
+    const finalConstStr = formatFrac(finalNum, finalDen, true);
+    const correct = `$f(x) = ${px2}${finalConstStr ? " " + finalConstStr : ""}$`;
+
+    const wrong1 = `$f(x) = ${px2} ${formatFrac(-finalNum, finalDen, true) || "+ 1"}$`;
+    const wrong2 = `$f(x) = ${px2} ${formatFrac(numBase, denBase, true) || "- 1"}$`;
+    const wrong3 = `$f(x) = ${px2} ${formatFrac(finalNum + finalDen, finalDen, true) || "+ 2"}$`;
+    const wrong4 = `$f(x) = ${px2} ${formatFrac(finalNum - finalDen, finalDen, true) || "- 2"}$`;
+
+    const choices = makeUniqueChoices(correct, [wrong1, wrong2, wrong3, wrong4]);
+
+    const u3pStr = formatFrac(p * Math.pow(u, 3), 3, false);
+    const quStr = q * u === 0 ? "" : (q * u > 0 ? ` + ${q * u}` : ` - ${Math.abs(q * u)}`);
+    const mukStr = m * u === 1 ? "+ k" : (m * u === -1 ? "- k" : (m * u > 0 ? `+ ${m * u}k` : `- ${Math.abs(m * u)}k`));
+    const coeffK = 1 - m * u;
+
+    questions.push({
+      q: `任意の $x$ に対して $f(x) = ${px2}${qStr} ${mStr}\\int_{0}^{${u}} f(t)\\,dt$ が成り立つとき、関数 $f(x)$ を求めよ。`,
+      choices,
+      answer: correct,
+      explanation: `
+        <span class="step-title">① 定積分部分を定数 $k$ とおく</span><br>
+        積分区間が定数（$0$ から $${u}$）なので、$\\int_{0}^{${u}}f(t)\\,dt = k$ とおくと、<br>
+        $f(x) = ${px2}${qStr} ${mkStr}$ ・・・(ア)<br>
+        <span class="step-title">② $k$ の方程式を作って解く</span><br>
+        (ア)より $f(t) = ${pt2}${qStr} ${mkStr}$ なので、これを $k = \\int_{0}^{${u}}f(t)\\,dt$ に代入します。<br>
+        $k = \\int_{0}^{${u}}(${pt2}${qStr} ${mkStr})\\,dt$<br>
+        $k = \\left[ ${formatFrac(p, 3)}t^{3}${q !== 0 ? (q > 0 ? ` + ${q}t` : ` - ${Math.abs(q)}t`) : ""} ${m === 1 ? "+ kt" : (m === -1 ? "- kt" : (m > 0 ? `+ ${m}kt` : `- ${Math.abs(m)}kt`))} \\right]_{0}^{${u}}$<br>
+        $k = ${u3pStr}${quStr} ${mukStr}$<br>
+        移項して整理すると $${coeffK === 1 ? "" : (coeffK === -1 ? "-" : coeffK)}k = ${formatFrac(numBase, 3)}$ より、$k = ${kValStr}$<br>
+        <span class="step-title">③ (ア)に $k$ の値を戻す</span><br>
+        $f(x) = ${px2}${qStr} ${mStr === "+" ? "+" : (mStr === "-" ? "-" : mStr)}\\left(${kValStr}\\right) = ${px2}${finalConstStr ? " " + finalConstStr : ""}$
+      `
+    });
+  }
+
+  return questions;
+}
+
+let shuffledQuestions = [];
+let currentIndex = 0;
+let wrongAnswers = [];
+let isAnswering = false;
+
+function shuffle(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startQuiz() {
+  const freshData = generateQuizData();
+  shuffledQuestions = shuffle(freshData);
+  currentIndex = 0;
+  wrongAnswers = [];
+  isAnswering = false;
+
+  document.getElementById("result-screen").classList.add("hidden");
+  document.getElementById("quiz-screen").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion() {
+  isAnswering = false;
+  const qData = shuffledQuestions[currentIndex];
+  document.getElementById("progress").textContent = `${currentIndex + 1} / ${shuffledQuestions.length} 問目`;
+  document.getElementById("question").innerHTML = qData.q;
+
+  const choicesContainer = document.getElementById("choices");
+  choicesContainer.innerHTML = "";
+
+  // 選択肢をオブジェクト配列にしてシャッフル（正誤判定を文字列比較ではなくフラグで確実に行う）
+  const choiceItems = shuffle(
+    qData.choices.map(text => ({
+      text: text,
+      isCorrect: text === qData.answer
+    }))
+  );
+
+  choiceItems.forEach((item, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.dataset.correct = item.isCorrect ? "true" : "false";
+    btn.innerHTML = item.text;
+    btn.onclick = () => selectAnswer(btn, item, qData);
+    choicesContainer.appendChild(btn);
+  });
+
+  if (window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise();
+  }
+}
+
+function selectAnswer(selectedBtn, selectedItem, qData) {
+  if (isAnswering) return;
+  isAnswering = true;
+
+  const buttons = document.querySelectorAll(".choice-btn");
+  buttons.forEach(b => b.disabled = true);
+
+  const feedback = document.getElementById("feedback");
+
+  if (selectedItem.isCorrect) {
+    selectedBtn.classList.add("correct");
+    feedback.textContent = "⭕";
+    feedback.style.color = "var(--correct)";
+  } else {
+    selectedBtn.classList.add("wrong");
+    feedback.textContent = "❌";
+    feedback.style.color = "var(--wrong)";
+    // 正解ボタンを緑でハイライト
+    buttons.forEach(b => {
+      if (b.dataset.correct === "true") {
+        b.classList.add("correct");
+      }
+    });
+    // 間違えた問題の情報を確実に配列へ保存
+    wrongAnswers.push({
+      questionNumber: currentIndex + 1,
+      question: qData.q,
+      userAnswer: selectedItem.text,
+      correctAnswer: qData.answer,
+      explanation: qData.explanation
+    });
+  }
+
+  feedback.classList.add("show");
+
+  // 0.6秒後に自動で次の問題（または結果画面）へ
+  setTimeout(() => {
+    feedback.classList.remove("show");
+    currentIndex++;
+    if (currentIndex < shuffledQuestions.length) {
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }, 600);
+}
+
+function showResult() {
+  document.getElementById("quiz-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.remove("hidden");
+
+  const total = shuffledQuestions.length;
+  const correctCount = total - wrongAnswers.length;
+  document.getElementById("score").textContent = `${correctCount} / ${total} 問正解`;
+
+  const msg = document.getElementById("result-msg");
+  const reviewSection = document.getElementById("review-section");
+  reviewSection.innerHTML = "";
+
+  if (wrongAnswers.length === 0) {
+    msg.textContent = "全問正解です！別の数値パターンでも挑戦してみましょう。";
+  } else {
+    msg.textContent = `全${total}問中、${wrongAnswers.length}問間違えました。下の解説で計算過程を確認しましょう。`;
+    
+    const title = document.createElement("h3");
+    title.className = "review-title";
+    title.textContent = `❌ 間違えた問題の解答・解説（${wrongAnswers.length}問）`;
+    reviewSection.appendChild(title);
+
+    wrongAnswers.forEach((item) => {
+      const div = document.createElement("div");
+      div.className = "review-item";
+      div.innerHTML = `
+        <div class="review-q">【第${item.questionNumber}問】 ${item.question}</div>
+        <div class="review-ans-box">
+          <span style="color: var(--wrong);">あなたの回答：${item.userAnswer}</span><br>
+          <span style="color: var(--correct); font-weight: bold;">正しい正解：${item.correctAnswer}</span>
+        </div>
+        <div class="review-exp">${item.explanation}</div>
+      `;
+      reviewSection.appendChild(div);
+    });
+  }
+
+  // 結果画面の解説内の数式をレンダリング
+  if (window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise();
+  }
+}
+
+window.onload = startQuiz;
+</script>
+</body>
+</html>
